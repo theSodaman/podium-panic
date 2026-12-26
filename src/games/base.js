@@ -20,7 +20,7 @@ export class GameBase {
   // ----- lifecycle -----
   begin() { this.cd = this.ctx.fast ? 0.01 : 3.4; this.cdLast = 4; }
   frame(dt) {
-    this.rt += dt; this.input = this.mine && this.mine.ai ? null : ctrlFromInput();
+    this.rt += dt; this.input = this.mine && this.mine.ai ? null : In.block ? emptyCtrl() : ctrlFromInput(); // a pause menu or overlay owns the input
     if (this.cd > 0) {
       this.cd -= dt; const n = Math.ceil(this.cd - 0.4);
       if (n !== this.cdLast && n > 0 && n <= 3) { this.cdLast = n; Hud.big(String(n)); sfx('beep'); }

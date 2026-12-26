@@ -7,7 +7,7 @@ export function newRunner(hw = 0.32, h = 1.7) { const b = new Body(hw, h); b.kx 
 export function platStep(b, c, dt, boxes, o = {}) {
   const sp = o.speed ?? 7, acc = (b.ground ? 70 : 30) * (o.grip ?? 1), tx = c.ax * sp, tz = -c.ay * sp; let ev = null;
   b.vx += clamp(tx - b.vx, -acc * dt, acc * dt); b.vz += clamp(tz - b.vz, -acc * dt, acc * dt);
-  if (o.fly) { b.vy += (c.d.jump ? 34 : -14) * dt; b.vy = clamp(b.vy, -9, 8); } else { b.vy -= 30 * dt; if (b.vy < -42) b.vy = -42; if (!c.d.jump && b.vy > 4) b.vy -= 38 * dt; }
+  if (o.fly) { b.vy += (c.d.jump ? 34 : -14) * dt; b.vy = clamp(b.vy, -9, 8); } else { b.vy -= 30 * dt; if (b.vy < -42) b.vy = -42; if (!c.d.jump && b.vy > 4 && !o.nocut) b.vy -= 38 * dt; }
   if (c.p.jump) b.buf = 0.13; else b.buf -= dt; b.coy = b.ground ? 0.1 : b.coy - dt;
   if (b.buf > 0 && !o.fly) { if (b.coy > 0) { b.vy = o.jump ?? 11.2; b.jumps = 1; b.coy = 0; b.buf = 0; ev = 'jump'; } else if (b.jumps < 2 && o.dj !== false) { b.vy = (o.jump ?? 11.2) * 0.92; b.jumps = 2; b.buf = 0; ev = 'jump2'; } }
   const k = Math.exp(-(b.ground ? 7 : 2.2) * dt); b.kx *= k; b.kz *= k; const was = !!b.ground, vx = b.vx, vz = b.vz;

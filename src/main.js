@@ -20,7 +20,7 @@ function boot() {
   if (q.get('join')) UI.joinPending = q.get('join');
   let last = performance.now(), uiAcc = 0;
   const step = (dt, draw) => {
-    pollInput(dt); navUI();
+    In.block = !!(UI.overlay || UI.modal); pollInput(dt); navUI();
     let rem = Math.min(dt, 0.25), first = true;
     while (rem > 1e-5) { const h = Math.min(rem, 1 / 30); rem -= h; tick(h); if (first) { first = false; In.hit = {}; In.lx = 0; In.ly = 0; } }
     const inGame = S.G && (S.phase === 'intro' || S.phase === 'game' || S.phase === 'results');

@@ -187,9 +187,9 @@ export function act(a) {
 }
 function afterProfile() { applySettings(); setQuality(P().settings.quality); Net.setProfile(P()); if (UI.stage) UI.stage.refresh(); render(); }
 export function applySettings() { const s = P().settings; setVolumes(s.sfx, s.music); In.sens = s.sens; In.invertY = s.invertY; }
-export function togglePause(on) { if (S.phase !== 'game' && S.phase !== 'intro') return; UI.paused = on; UI.overlay = on ? { k: 'pause' } : null; if (on && document.pointerLockElement) document.exitPointerLock(); render(); }
+export function togglePause(on) { if (S.phase !== 'game' && S.phase !== 'intro') return; UI.paused = on; UI.overlay = on ? { k: 'pause' } : null; In.block = on; if (on && document.pointerLockElement) document.exitPointerLock(); if (!on && In.tryLock) In.tryLock(); render(); }
 export function initUI(stage) {
-  UI.stage = stage; applySettings();
+  UI.stage = stage; applySettings(); In.onLockLost = () => { if (S.phase === 'game' && !UI.overlay && !UI.modal && S.G && S.G.started && !S.G.over) togglePause(true); };
   root().addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { e.preventDefault(); act(b.dataset.a); } });
   root().addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ch; if (k) { P().settings[k] = +e.target.value; save(); applySettings(); } });
   root().addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const m = { jcode: 'joincode', fcode: 'addfriend', pname: 'rename' }[e.target.id]; if (m) act(m); } });

@@ -2,23 +2,23 @@
 import { GameBase, THREE, E, clamp, lerp, Hud, sfx } from './base.js';
 import { makeEnv, mat, glowMat, mesh, box, cyl, sph, group, rng, Particles, damp, noiseTex } from '../engine.js';
 import { outfitColor } from '../char.js';
-import { setLayout, emptyCtrl } from '../input.js';
+import { In, setLayout, emptyCtrl } from '../input.js';
 import { esc } from '../hud.js';
 
 const LEN = 1600, HW = 0.85, HH = 0.36;
 export class Heli extends GameBase {
   static meta = { id: 'heli', name: 'Chopper Run', icon: '🚁', tag: 'fly the cave', min: 1, best: 'hi', fmt: v => v + ' m',
     blurb: 'Thread your helicopter through a cave that keeps getting tighter and faster.',
-    how: ['Hold to climb, let go to drop.', 'Touch the cave or a pillar and you crash.', 'You get three attempts — your furthest run counts.'],
-    controls: { kbm: '<kbd>Space</kbd> or <kbd>Left mouse</kbd> — hold to climb', pad: '<kbd>A</kbd> or <kbd>RT</kbd> — hold to climb', touch: 'Hold anywhere on the screen to climb' } };
+    how: ['Your helicopter hovers until you are ready. Hold to climb, let go to drop.', 'Touch the cave or a pillar and you crash.', 'You get three attempts — your furthest run counts.'],
+    controls: { kbm: 'Hold <kbd>Space</kbd>, <kbd>W</kbd> or <kbd>Left mouse</kbd> to climb · let go to drop', pad: 'Hold <kbd>A</kbd> or <kbd>RT</kbd> (any button works) to climb · let go to drop', touch: 'Touch and hold anywhere to climb · let go to drop' } };
   static config({ R }) { return { seed: R.int(1e9) }; }
   setup(cfg) {
     const R = rng(cfg.seed), ph = [R() * 9, R() * 9, R() * 9, R() * 9, R() * 9];
-    this.gap = x => Math.max(4.3, 9.5 - x * 0.0058);
+    this.gap = x => Math.max(5, 10.6 - x * 0.0046);
     this.mid = x => (2.6 * Math.sin(x * 0.047 + ph[0]) + 1.7 * Math.sin(x * 0.109 + ph[1]) + 0.7 * Math.sin(x * 0.27 + ph[2])) * Math.min(1, x / 45);
     this.ceil = x => this.mid(x) + this.gap(x) / 2 + 0.35 * (1 + Math.sin(x * 0.9 + ph[3])) * Math.min(1, x / 30);
     this.floor = x => this.mid(x) - this.gap(x) / 2 - 0.35 * (1 + Math.sin(x * 0.77 + ph[4])) * Math.min(1, x / 30);
-    this.pil = []; for (let x = 48 + R() * 8; x < LEN - 20; x += 22 + R() * 12) { const top = R() < 0.5, g = this.gap(x), h = g * (0.3 + R() * 0.2), w = 1.2 + R() * 0.9; this.pil.push(top ? { x, w, y0: this.ceil(x) - h, y1: this.ceil(x) + 6 } : { x, w, y0: this.floor(x) - 6, y1: this.floor(x) + h }); }
+    this.pil = []; for (let x = 66 + R() * 8; x < LEN - 20; x += 24 + R() * 13) { const top = R() < 0.5, g = this.gap(x), h = g * (0.26 + R() * 0.18), w = 1.2 + R() * 0.9; this.pil.push(top ? { x, w, y0: this.ceil(x) - h, y1: this.ceil(x) + 6 } : { x, w, y0: this.floor(x) - 6, y1: this.floor(x) + h }); }
     const s = this.scene; this.env = makeEnv(s, 'cave', { shadow: 26, fogNear: 40, fogFar: 170, amb: 5.5, sunI: 2.2, sky: { top: 0x0a1424, hor: 0x1a5068, bot: 0x0c3442, fog: 0x0b2a38, gnd: 0x1a5a66, dir: [0.25, 0.6, 0.75] } }); s.userData.bloom = 0.45;
     // cave walls: two extruded strips built from the sampled profile
     const rock = mat(0xffffff, { map: noiseTex('#56708a', '#445a70', 2600, 256, { c3: '#6a8aa2', rep: [1, 1], blob: 5 }), r: 0.9 });
@@ -43,7 +43,7 @@ export class Heli extends GameBase {
       for (const z of [-0.3, 0.3]) { g.add(box(1.2, 0.05, 0.05, dark, 0, -0.52, z)); g.add(box(0.05, 0.2, 0.05, dark, 0.3, -0.42, z)); g.add(box(0.05, 0.2, 0.05, dark, -0.3, -0.42, z)); }
       g.add(cyl(0.04, 0.04, 0.25, dark, 0, 0.55, 0, 6)); const rot = group(g, 0, 0.68, 0); rot.add(box(2.6, 0.03, 0.14, dark)); rot.add(box(0.14, 0.03, 2.6, dark));
       const tr = group(g, -1.72, 0.3, 0.08); tr.add(box(0.5, 0.06, 0.02, dark)); tr.add(box(0.06, 0.5, 0.02, dark));
-      p.g = g; p.rot = rot; p.tr = tr; p.x = 0; p.y = 0; p.vy = 0; p.att = 0; p.alive = false; p.best = 0; p.wait = 0; p.done = false; p.aiT = 0; p.aiHold = false; p.skill = 0.35 + R() * 0.45; p.slip = 0;
+      p.g = g; p.rot = rot; p.tr = tr; p.x = 0; p.y = 0; p.vy = 0; p.att = 0; p.alive = false; p.best = 0; p.wait = 0; p.done = false; p.aiT = 0; p.aiHold = false; p.skill = 0.35 + R() * 0.45; p.slip = 0; p.go = false; p.hov = 0;
       if (p.id !== this.me) g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.45; o.castShadow = false; } });
       g.position.set(0, 0, p.id === this.me ? 0 : -0.6); p.tagPos = g.position;
     }
@@ -51,8 +51,8 @@ export class Heli extends GameBase {
     this.cx = 6;
   }
   onStart() { for (const p of this.locals) this.spawn(p); }
-  spawn(p) { p.x = 0; p.y = 0; p.vy = 0; p.alive = true; p.g.visible = true; }
-  speed(x) { return Math.min(21, 9.5 + x * 0.011); }
+  spawn(p) { p.x = 0; p.y = 0; p.vy = 0; p.alive = true; p.go = false; p.hov = 0; p.g.visible = true; }
+  speed(x) { return Math.min(19, 8.5 + x * 0.009); }
   hit(x, y) {
     for (const dx of [-HW, 0, HW]) { const xx = Math.max(0, x + dx); if (y + HH > this.ceil(xx) || y - HH < this.floor(xx)) return true; }
     for (const p of this.pil) { if (p.x - p.w / 2 > x + HW) break; if (x - HW < p.x + p.w / 2 && x + HW > p.x - p.w / 2 && y + HH > p.y0 && y - HH < p.y1) return true; }
@@ -61,7 +61,7 @@ export class Heli extends GameBase {
   ai(p, dt) {
     const c = emptyCtrl(), la = p.x + 3 + this.speed(p.x) * 0.22; let lo = this.floor(la), hi = this.ceil(la);
     for (const q of this.pil) { if (q.x - q.w / 2 > la + 5) break; if (q.x + q.w / 2 > p.x - 1) { if (q.y1 > hi - 0.5) hi = Math.min(hi, q.y0); else lo = Math.max(lo, q.y1); } }
-    p.aiT -= dt; if (p.aiT <= 0) { p.aiT = 0.05 + (1 - p.skill) * 0.25 * Math.random(); const tgt = (lo + hi) / 2 + (Math.random() - 0.5) * (1 - p.skill) * 2.4; p.aiHold = p.y + p.vy * 0.22 < tgt; if (Math.random() < 0.012 + p.x * 0.00012) p.slip = 0.35 + Math.random() * 0.5; } if (p.slip > 0) { p.slip -= dt; p.aiHold = !p.aiHold && p.slip > 0.3 ? p.aiHold : p.aiHold; c.d.jump = Math.random() < 0.5; return c; }
+    p.aiT -= dt; if (p.aiT <= 0) { p.aiT = 0.05 + (1 - p.skill) * 0.25 * Math.random(); const tgt = (lo + hi) / 2 + (Math.random() - 0.5) * (1 - p.skill) * 2.4; p.aiHold = p.y + p.vy * 0.3 < tgt; if (Math.random() < 0.012 + p.x * 0.00012) p.slip = 0.35 + Math.random() * 0.5; } if (p.slip > 0) { p.slip -= dt; p.aiHold = !p.aiHold && p.slip > 0.3 ? p.aiHold : p.aiHold; c.d.jump = Math.random() < 0.5; return c; }
     c.d.jump = p.aiHold; return c;
   }
   update(dt) {
@@ -70,10 +70,15 @@ export class Heli extends GameBase {
       if (p.local) {
         if (this.started && !this.over && !p.done) {
           if (p.alive) {
-            const c = this.ctrl(p, dt), up = c.d.jump || c.d.fire || c.d.act;
-            p.vy += (up ? 26 : -22) * dt; p.vy = clamp(p.vy, -13, 12); p.y += p.vy * dt; p.x += this.speed(p.x) * dt;
-            if (p.id === this.me && up && Math.random() < dt * 14) sfx('heli', 0.5);
-            if (this.hit(p.x, p.y) || p.x >= LEN - 30) { p.alive = false; p.att++; p.best = Math.max(p.best, Math.floor(p.x)); p.wait = 1.6; this.boom(p); if (p.att >= 3) { p.done = true; this.emit('done', { best: p.best }, p.id); } }
+            // any button climbs: A / RT / Space / W / mouse / tap — whatever the player reaches for first
+            const c = this.ctrl(p, dt), d = c.d, up = !!(d.jump || d.fire || d.act || d.aim || d.item || d.nade || d.ok || d.sprint || c.ay > 0.45);
+            if (!p.go) { // hover at the cave mouth until the pilot first holds climb (or a few seconds pass), so nobody drops in cold
+              p.hov += dt; p.vy = 0; p.y = Math.sin(this.rt * 3.2) * 0.1; if ((up && p.hov > 0.2) || p.hov > (p.ai ? 0.5 + (p.att + 1) * 0.3 : 7)) { p.go = true; p.vy = up ? 2.5 : 0; if (p.id === this.me) sfx('go', 0.4); }
+            } else {
+              p.vy += (up ? 21 : -16) * dt; p.vy = clamp(p.vy, -10, 9.5); p.y += p.vy * dt; p.x += this.speed(p.x) * dt;
+              if (p.id === this.me && up && Math.random() < dt * 14) sfx('heli', 0.5);
+              if (this.hit(p.x, p.y) || p.x >= LEN - 30) { p.alive = false; p.att++; p.best = Math.max(p.best, Math.floor(p.x)); p.last = Math.floor(p.x); p.wait = 1.4; this.boom(p); if (p.att >= 3) { p.done = true; this.emit('done', { best: p.best }, p.id); } }
+            }
           } else { p.wait -= dt; if (p.wait <= 0 && p.att < 3) this.spawn(p); }
         }
       } else { const s = this.interp(p.id); if (s) { const was = p.alive; p.x = s[0]; p.y = s[1]; p.vy = s[2]; p.att = s[3]; p.alive = !!s[4]; p.best = s[5]; if (was && !p.alive) this.boom(p); } }
@@ -89,7 +94,10 @@ export class Heli extends GameBase {
     }
     const lb = this.players.filter(p => !p.gone).slice().sort((a, b) => Math.max(b.best, b.alive ? b.x : 0) - Math.max(a.best, a.alive ? a.x : 0)).slice(0, 6).map((p, i) => `<div class="kf" style="border-left:4px solid ${p.col}">${i + 1}. ${esc(p.name)} — ${Math.floor(Math.max(p.best, p.alive ? p.x : 0))} m</div>`).join('<br>');
     Hud.set('tr', lb);
-    if (me && me.done && !this.over) Hud.set('bot', '<span class="hb">Run complete — watching the others</span>');
+    if (me && !this.over) {
+      const dev = In.lastDevice, key = dev === 'pad' ? '<kbd>A</kbd> or <kbd>RT</kbd>' : dev === 'touch' ? 'the screen' : '<kbd>Space</kbd> or <kbd>Left mouse</kbd>';
+      Hud.set('bot', me.done ? '<span class="hb">Run complete — watching the others</span>' : !this.started ? '' : me.alive && !me.go ? `<span class="hb y" style="font-size:20px">Hold ${key} to climb · let go to drop</span>` : !me.alive ? `<span class="hb">Crashed at ${me.last || 0} m · attempt ${Math.min(3, me.att + 1)} of 3 coming up</span>` : me.x < 40 && me.att === 0 ? `<span class="hb">Hold ${key} to climb · let go to drop</span>` : '');
+    }
   }
   boom(p) { this.parts.emit(40, p.x, p.y, 0, { col: 0xff8a2a, speed: 7, life: 0.8, size: 0.5, grav: 6 }); this.parts.emit(20, p.x, p.y, 0, { col: 0xffffff, speed: 4, life: 0.5, size: 0.3 }); if (p.id === this.me) { sfx('boom'); E.shake = 0.5; } }
   getState(p) { return [+p.x.toFixed(2), +p.y.toFixed(2), +p.vy.toFixed(1), p.att, p.alive ? 1 : 0, p.best]; }

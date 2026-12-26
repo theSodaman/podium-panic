@@ -36,7 +36,7 @@ const S = {
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.22, 'square', 0.14, null, i * 0.13)), lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, null, i * 0.2)),
   open: () => { noise(0.5, 0.3, 300, 4000); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.2, null, 0.3 + i * 0.07)); }, rare: () => [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, 0.35, 'triangle', 0.2, null, i * 0.09)),
   whoosh: () => noise(0.25, 0.25, 600, 2400, 0, 'bandpass'), crumble: () => noise(0.3, 0.3, 700, 150), plant: () => { tone(1200, 0.08, 'square', 0.15); tone(1200, 0.08, 'square', 0.15, null, 0.15); }, horn: () => { tone(220, 0.9, 'sawtooth', 0.25); tone(277, 0.9, 'sawtooth', 0.2); },
-  slap: () => { noise(0.07, 0.5, 3000, 800); tone(180, 0.06, 'square', 0.2, 90); }, save: () => { noise(0.12, 0.4, 900, 300); }, ko: () => { tone(880, 0.5, 'sawtooth', 0.25, 110); noise(0.4, 0.3, 3000, 200); }, heli: () => noise(0.09, 0.12, 300, 180),
+  slap: () => { noise(0.07, 0.5, 3000, 800); tone(180, 0.06, 'square', 0.2, 90); }, save: () => { noise(0.12, 0.4, 900, 300); }, ko: () => { tone(880, 0.5, 'sawtooth', 0.25, 110); noise(0.4, 0.3, 3000, 200); }, heli: () => noise(0.09, 0.12, 300, 180), step: () => noise(0.05, 0.13, 380, 150),
 };
 export function sfx(name, v = 1) { if (!ac || muted) return; const f = S[name]; if (f) { const g = sfxG.gain.value; if (v !== 1) sfxG.gain.value = g * v; try { f(); } catch (e) { } if (v !== 1) setTimeout(() => { if (sfxG) sfxG.gain.value = muted ? 0 : Au.sfx; }, 30); } }
 // continuous engine hum for karts
