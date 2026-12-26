@@ -154,7 +154,7 @@ export class SD extends GameBase {
     p.pkT = (p.pkT || 0) - dt; if (live && atk && bm.st === 'dropped' && p.pkT <= 0 && Math.hypot(bm.x - b.x, bm.z - b.z) < 1.5) { p.pkT = 0.35; this.emit('pick', {}, p.id); }
     if (p.ai) return;
     if (c.p.swap || c.p.swap1 && p.wi !== 0 || c.p.swap2 && p.wi !== 1) { p.wi = c.p.swap1 ? 0 : c.p.swap2 ? 1 : 1 - p.wi; p.rel = 0; p.cd = 0.3; p.ads = 0; p.adsT = false; p.bl = 0; if (me) { sfx('reload', 0.4); this.vgun(); } }
-    const trig = w.auto ? c.d.fire : c.p.fire;
+    const trig = w.auto ? (c.d.fire || c.p.fire) : c.p.fire; // a tap shorter than one frame still fires a round
     if (trig && p.cd <= 0 && p.rel <= 0 && p.act <= 0 && !sprint) {
       if (p.ammo[p.wi] <= 0) { p.rel = w.rel; if (me) sfx('dry'); }
       else {

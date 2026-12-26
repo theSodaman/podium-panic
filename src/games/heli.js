@@ -71,7 +71,7 @@ export class Heli extends GameBase {
         if (this.started && !this.over && !p.done) {
           if (p.alive) {
             // any button climbs: A / RT / Space / W / mouse / tap — whatever the player reaches for first
-            const c = this.ctrl(p, dt), d = c.d, up = !!(d.jump || d.fire || d.act || d.aim || d.item || d.nade || d.ok || d.sprint || c.ay > 0.45);
+            const c = this.ctrl(p, dt), d = c.d, up = !!(d.jump || d.fire || d.act || d.aim || d.item || d.nade || d.ok || d.sprint || c.ay > 0.45 || c.p.jump || c.p.fire);
             if (!p.go) { // hover at the cave mouth until the pilot first holds climb (or a few seconds pass), so nobody drops in cold
               p.hov += dt; p.vy = 0; p.y = Math.sin(this.rt * 3.2) * 0.1; if ((up && p.hov > 0.2) || p.hov > (p.ai ? 0.5 + (p.att + 1) * 0.3 : 7)) { p.go = true; p.vy = up ? 2.5 : 0; if (p.id === this.me) sfx('go', 0.4); }
             } else {
