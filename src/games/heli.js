@@ -43,7 +43,7 @@ export class Heli extends GameBase {
       for (const z of [-0.3, 0.3]) { g.add(box(1.2, 0.05, 0.05, dark, 0, -0.52, z)); g.add(box(0.05, 0.2, 0.05, dark, 0.3, -0.42, z)); g.add(box(0.05, 0.2, 0.05, dark, -0.3, -0.42, z)); }
       g.add(cyl(0.04, 0.04, 0.25, dark, 0, 0.55, 0, 6)); const rot = group(g, 0, 0.68, 0); rot.add(box(2.6, 0.03, 0.14, dark)); rot.add(box(0.14, 0.03, 2.6, dark));
       const tr = group(g, -1.72, 0.3, 0.08); tr.add(box(0.5, 0.06, 0.02, dark)); tr.add(box(0.06, 0.5, 0.02, dark));
-      p.g = g; p.rot = rot; p.tr = tr; p.x = 0; p.y = 0; p.vy = 0; p.att = 0; p.alive = false; p.best = 0; p.wait = 0; p.done = false; p.aiT = 0; p.aiHold = false; p.skill = 0.75 + R() * 0.25;
+      p.g = g; p.rot = rot; p.tr = tr; p.x = 0; p.y = 0; p.vy = 0; p.att = 0; p.alive = false; p.best = 0; p.wait = 0; p.done = false; p.aiT = 0; p.aiHold = false; p.skill = 0.35 + R() * 0.45; p.slip = 0;
       if (p.id !== this.me) g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.45; o.castShadow = false; } });
       g.position.set(0, 0, p.id === this.me ? 0 : -0.6); p.tagPos = g.position;
     }
@@ -61,7 +61,7 @@ export class Heli extends GameBase {
   ai(p, dt) {
     const c = emptyCtrl(), la = p.x + 3 + this.speed(p.x) * 0.22; let lo = this.floor(la), hi = this.ceil(la);
     for (const q of this.pil) { if (q.x - q.w / 2 > la + 5) break; if (q.x + q.w / 2 > p.x - 1) { if (q.y1 > hi - 0.5) hi = Math.min(hi, q.y0); else lo = Math.max(lo, q.y1); } }
-    p.aiT -= dt; if (p.aiT <= 0) { p.aiT = 0.05 + (1 - p.skill) * 0.25 * Math.random(); const tgt = (lo + hi) / 2 + (Math.random() - 0.5) * (1 - p.skill) * 2.4; p.aiHold = p.y + p.vy * 0.22 < tgt; }
+    p.aiT -= dt; if (p.aiT <= 0) { p.aiT = 0.05 + (1 - p.skill) * 0.25 * Math.random(); const tgt = (lo + hi) / 2 + (Math.random() - 0.5) * (1 - p.skill) * 2.4; p.aiHold = p.y + p.vy * 0.22 < tgt; if (Math.random() < 0.012 + p.x * 0.00012) p.slip = 0.35 + Math.random() * 0.5; } if (p.slip > 0) { p.slip -= dt; p.aiHold = !p.aiHold && p.slip > 0.3 ? p.aiHold : p.aiHold; c.d.jump = Math.random() < 0.5; return c; }
     c.d.jump = p.aiHold; return c;
   }
   update(dt) {

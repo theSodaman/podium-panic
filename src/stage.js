@@ -13,7 +13,7 @@ export class Stage {
     const cols = [0xff4d8d, 0x35e0ff, 0xffd23f, 0x7c5cff];
     for (let i = 0; i < 26; i++) { const a = -2.2 + i / 25 * 4.4 + Math.PI, r = 15 + (i % 3) * 2.5, h = 4 + ((i * 7) % 5) * 2.2; s.add(box(0.5, h, 0.5, mat(0x161a4a, { r: 0.4, m: 0.6 }), Math.sin(a) * r, h / 2, Math.cos(a) * r)); s.add(box(0.14, h * 0.8, 0.54, glowMat(cols[i % 4], 2.2), Math.sin(a) * r, h / 2, Math.cos(a) * r, 0)); }
     this.floaters = []; for (let i = 0; i < 16; i++) { const g = i % 3 === 0 ? new THREE.OctahedronGeometry(0.35) : i % 3 === 1 ? new THREE.TorusGeometry(0.3, 0.1, 8, 16) : new THREE.IcosahedronGeometry(0.3); const m = mesh(g, mat(cols[i % 4], { r: 0.25, m: 0.4, e: cols[i % 4], ei: 0.35 }), -9 + (i * 37 % 18), 2 + (i * 13 % 6), -5 - (i * 29 % 9)); s.add(m); this.floaters.push(m); }
-    for (const [x, z, c] of [[-4, 3, 0xff4d8d], [4, 3, 0x35e0ff]]) { const l = new THREE.PointLight(c, 30, 14); l.position.set(x, 3, z); s.add(l); }
+    for (const [x, z, c] of [[-4, 3, 0xff4d8d], [4, 3, 0x35e0ff]]) { const l = new THREE.PointLight(c, 9, 14); l.position.set(x, 3, z); s.add(l); }
     this.parts = new Particles(s, 500, false); this.pod = group(s); this.pod.visible = false; this.podChars = [];
     this.cam = { p: new THREE.Vector3(0, 1.6, 7), l: new THREE.Vector3(0, 1.1, 0) }; this.camera.position.copy(this.cam.p);
   }

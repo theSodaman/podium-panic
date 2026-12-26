@@ -74,7 +74,8 @@ export class Character {
     const limb = mat(of.a, { r: 0.6, m: of.metal ? 0.9 : 0 }), shoe = mat(of.b === 0xffffff ? 0xf2f2f2 : of.b, { r: 0.5 });
     const prof = [[0, 0.52], [0.17, 0.53], [0.26, 0.62], [0.295, 0.8], [0.28, 0.98], [0.22, 1.12], [0.12, 1.2], [0, 1.21]].map(p => new THREE.Vector2(p[0], p[1]));
     b.add(mesh(new THREE.LatheGeometry(prof, 24), fit));
-    const head = this.head = group(b, 0, HEAD_Y, 0); const hm = sph(0.3, skin, 0, 0, 0, 28); hm.scale.set(1, 0.95, 0.97); head.add(hm);
+    const head = this.head = group(b, 0, HEAD_Y, 0); const hm = sph(0.3, skin, 0, 0, 0, 28); hm.scale.set(1, 0.95, 0.97); head.add(hm); for (const s of [-1, 1]) { const ear = sph(0.075, skin, s * 0.292, -0.01, 0, 12); ear.scale.set(0.5, 1, 0.85); head.add(ear); }
+    b.add(mesh(new THREE.TorusGeometry(0.205, 0.045, 8, 24), mat(of.b, { r: 0.5, m: of.metal ? 0.9 : 0 }), 0, 1.13, 0)); b.children[b.children.length - 1].rotation.x = Math.PI / 2; b.add(mesh(new THREE.TorusGeometry(0.262, 0.035, 8, 24), mat(0x23242c, { r: 0.5 }), 0, 0.625, 0)); b.children[b.children.length - 1].rotation.x = Math.PI / 2; b.add(rbox(0.1, 0.085, 0.04, mat(0xffd23f, { r: 0.3, m: 0.8 }), 0, 0.625, 0.265, 0.02));
     this.buildFace(head, look.face, sk);
     this.arm = []; this.leg = [];
     for (const s of [-1, 1]) {
