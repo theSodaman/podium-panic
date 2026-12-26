@@ -1,0 +1,13 @@
+import { Kart } from './kart.js';
+import { Golf } from './golf.js';
+import { Floor } from './floor.js';
+import { Trivia } from './trivia.js';
+import { SD } from './sd.js';
+import { Brawl } from './brawl.js';
+import { Lava } from './lava.js';
+import { Bowl } from './bowl.js';
+import { Roll } from './roll.js';
+import { Heli } from './heli.js';
+import { Hockey } from './hockey.js';
+export const GAMES = { kart: Kart, golf: Golf, floor: Floor, trivia: Trivia, sd: SD, brawl: Brawl, lava: Lava, bowl: Bowl, roll: Roll, heli: Heli, hockey: Hockey };
+export const ORDER = Object.keys(GAMES);
