@@ -19,9 +19,9 @@ export class Heli extends GameBase {
     this.ceil = x => this.mid(x) + this.gap(x) / 2 + 0.35 * (1 + Math.sin(x * 0.9 + ph[3])) * Math.min(1, x / 30);
     this.floor = x => this.mid(x) - this.gap(x) / 2 - 0.35 * (1 + Math.sin(x * 0.77 + ph[4])) * Math.min(1, x / 30);
     this.pil = []; for (let x = 48 + R() * 8; x < LEN - 20; x += 22 + R() * 12) { const top = R() < 0.5, g = this.gap(x), h = g * (0.3 + R() * 0.2), w = 1.2 + R() * 0.9; this.pil.push(top ? { x, w, y0: this.ceil(x) - h, y1: this.ceil(x) + 6 } : { x, w, y0: this.floor(x) - 6, y1: this.floor(x) + h }); }
-    const s = this.scene; this.env = makeEnv(s, 'cave', { shadow: 26, fogNear: 30, fogFar: 150, amb: 1.6, sky: { top: 0x04060f, hor: 0x0b2a3a, bot: 0x06202a, fog: 0x071a24, gnd: 0x0a2a30 } }); s.userData.bloom = 0.6;
+    const s = this.scene; this.env = makeEnv(s, 'cave', { shadow: 26, fogNear: 40, fogFar: 170, amb: 5.5, sunI: 2.2, sky: { top: 0x0a1424, hor: 0x1a5068, bot: 0x0c3442, fog: 0x0b2a38, gnd: 0x1a5a66, dir: [0.25, 0.6, 0.75] } }); s.userData.bloom = 0.45;
     // cave walls: two extruded strips built from the sampled profile
-    const rock = mat(0xffffff, { map: noiseTex('#3a4a5c', '#2a3644', 1400, 256, { c3: '#4a6272', rep: [1, 1] }), r: 0.9 });
+    const rock = mat(0xffffff, { map: noiseTex('#56708a', '#445a70', 2600, 256, { c3: '#6a8aa2', rep: [1, 1], blob: 5 }), r: 0.9 });
     for (const top of [true, false]) {
       const pos = [], uv = [], idx = [], N = LEN / 2; const f = top ? this.ceil : this.floor, far = top ? 16 : -16;
       for (let i = 0; i <= N; i++) { const x = i * 2 - 20, y = f(Math.max(0, x)); for (const [yy, z] of [[y, 2.2], [y, -3.2], [far, -3.2], [y + (top ? 1.5 : -1.5), 2.2], [far, 2.2]]) { pos.push(x, yy, z); uv.push(x * 0.08, (yy + z) * 0.08); } }
@@ -33,9 +33,9 @@ export class Heli extends GameBase {
     this.pil.forEach((p, i) => { const h = p.y1 - p.y0; s.add(box(p.w, h, 3.4, pm, p.x, (p.y0 + p.y1) / 2, -0.4)); const up = p.y1 > this.mid(p.x) + 3; s.add(box(p.w + 0.1, 0.16, 3.5, glowMat(tip[i % 4], 2.6), p.x, up ? p.y0 : p.y1, -0.4, 0)); });
     for (let x = 0; x < LEN; x += 14) { const c = tip[(x / 14 | 0) % 4]; const cr = mesh(new THREE.OctahedronGeometry(0.35 + (x % 5) * 0.06), mat(c, { e: c, ei: 1.6, r: 0.2 }), x + (x * 7 % 9), (x % 28 ? this.floor(x) - 0.2 : this.ceil(x) + 0.2), -2.2 - (x % 3) * 0.3, 0); s.add(cr); }
     for (let x = 100; x <= LEN; x += 100) { s.add(box(0.2, 40, 0.2, glowMat(0xffffff, 0.8, { o: 0.25 }), x, 0, -3, 0)); }
-    const back = mesh(new THREE.PlaneGeometry(LEN + 200, 60), mat(0x0a1a24, { r: 1 }), LEN / 2, 0, -9, 0); s.add(back);
+    const back = mesh(new THREE.PlaneGeometry(LEN + 200, 60), mat(0x12303e, { r: 1 }), LEN / 2, 0, -9, 0); s.add(back);
     this.parts = new Particles(s, 900, true);
-    this.light = new THREE.PointLight(0xbfe8ff, 60, 30); s.add(this.light);
+    this.light = new THREE.PointLight(0xbfe8ff, 70, 46); s.add(this.light);
     for (const p of this.players) {
       const g = group(s), c = outfitColor(p.look), body = mat(c, { r: 0.3, cc: 1 }), dark = mat(0x1a1f2a, { r: 0.5 });
       const b = sph(0.55, body, 0, 0, 0, 20); b.scale.set(1.25, 0.85, 0.8); g.add(b); const gl = sph(0.4, mat(0x9adfff, { r: 0.05, m: 0.3, o: 0.55 }), 0.34, 0.08, 0, 16, 0); gl.scale.set(1, 0.8, 0.85); g.add(gl);

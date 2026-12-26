@@ -158,7 +158,7 @@ export const Net = {
       if (!m || typeof m !== 'object') return;
       if (m.t === 'fh') {
         const id = cleanCode(m.code); if (!id || (fc && fc !== id)) return; fc = id; const known = this.friendList().some(f => f.code === id);
-        if (!known) { this.pendingReq = this.pendingReq || new Map(); this.pendingReq.set(id, c); this.emit('freq', { code: id, name: cleanName(m.name) }); return; }
+        if (!known) { this.pendingReq = this.pendingReq || new Map(); c.fname = cleanName(m.name); c.fst = m.st && typeof m.st === 'object' ? { s: String(m.st.s || ''), code: String(m.st.code || '').slice(0, 8), open: !!m.st.open } : null; this.pendingReq.set(id, c); this.emit('freq', { code: id, name: c.fname }); return; }
         let e = this.friends.get(id); if (!e) this.friends.set(id, e = { code: id }); if (e.conn && e.conn !== c) { if (mine) { c.close(); return; } e.conn.onclose = null; e.conn.close(); }
         const first = !e.online || e.conn !== c; e.conn = c; e.online = true; e.name = cleanName(m.name); e.status = m.st && typeof m.st === 'object' ? { s: String(m.st.s || ''), code: String(m.st.code || '').slice(0, 8), open: !!m.st.open } : null;
         if (!mine && first) hello(); this.emit('friend', e);
@@ -167,7 +167,7 @@ export const Net = {
     c.onclose = () => { const e = fc && this.friends.get(fc); if (e && e.conn === c) { e.conn = null; e.online = false; e.status = null; this.emit('friend', e); } if (this.pendingReq && fc && this.pendingReq.get(fc) === c) this.pendingReq.delete(fc); };
     if (mine) hello();
   },
-  acceptFriend(code) { const c = this.pendingReq && this.pendingReq.get(code); if (c) { this.pendingReq.delete(code); const e = { code, conn: c, online: true, name: '', status: null }; this.friends.set(code, e); c.send({ t: 'fh', code: this.pid, name: this.name, st: this.status }); this.emit('friend', e); } else this.refreshFriends(); },
+  acceptFriend(code) { const c = this.pendingReq && this.pendingReq.get(code); if (c) { this.pendingReq.delete(code); const e = { code, conn: c, online: true, name: c.fname || '', status: c.fst || null }; this.friends.set(code, e); c.send({ t: 'fh', code: this.pid, name: this.name, st: this.status }); this.emit('friend', e); } else this.refreshFriends(); },
   dropFriend(code) { const e = this.friends.get(code); if (e && e.conn) e.conn.close(); this.friends.delete(code); },
   setStatus(st) { this.status = st; for (const e of this.friends.values()) if (e.conn) e.conn.send({ t: 'fh', code: this.pid, name: this.name, st }); },
   invite(code) { const e = this.friends.get(code); if (e && e.conn && this.code) { e.conn.send({ t: 'fi', code: this.code }); return true; } return false; },

@@ -27,9 +27,9 @@ export class Trivia extends GameBase {
     const s = this.scene; this.env = makeEnv(s, 'studio', { shadow: 16, fogNear: 30, fogFar: 110 }); s.userData.bloom = 0.55;
     const fl = mesh(new THREE.CircleGeometry(40, 48), mat(0xffffff, { map: gridTex('#141848', '#2f39a0', 4, 256, { rep: [26, 26], lw: 3 }), r: 0.25, m: 0.4 }), 0, 0, 0, 2); fl.rotation.x = -Math.PI / 2; s.add(fl);
     const n = this.players.length, W = Math.min(2.1, 17 / n); this.pods = {};
-    this.players.forEach((p, i) => { const x = (i - (n - 1) / 2) * W, z = -Math.abs(i - (n - 1) / 2) * 0.25; const g = group(s, x, 0, z); g.add(rbox(W * 0.8, 1.0, 0.9, mat(0x232a78, { r: 0.3, m: 0.5 }), 0, 0.5, 0.75, 0.06)); const lamp = box(W * 0.8, 0.1, 0.92, glowMat(0x35e0ff, 2), 0, 1.02, 0.75, 0); g.add(lamp); const c = this.addChar(p); c.g.position.set(x, 0, z); p.lamp = lamp; p.tagPos = new THREE.Vector3(x, 0, z); p.tagSelf = true; p.pose = null; });
+    this.players.forEach((p, i) => { const x = (i - (n - 1) / 2) * W, z = -Math.abs(i - (n - 1) / 2) * 0.25; const g = group(s, x, 0, z); g.add(rbox(W * 0.8, 1.0, 0.9, mat(0x232a78, { r: 0.3, m: 0.5 }), 0, 0.5, 0.75, 0.06)); const lamp = box(W * 0.8, 0.1, 0.92, glowMat(0x35e0ff, 1), 0, 1.02, 0.75, 0); g.add(lamp); const c = this.addChar(p); c.g.position.set(x, 0, z); p.lamp = lamp; p.tagPos = new THREE.Vector3(x, 0, z); p.tagSelf = true; p.pose = null; });
     for (let i = 0; i < 20; i++) { const a = -1.3 + i / 19 * 2.6 + Math.PI, r = 16, h = 5 + (i * 7 % 5) * 1.6, c = [0xff4d8d, 0x35e0ff, 0xffd23f, 0x7c5cff][i % 4]; s.add(box(0.5, h, 0.5, mat(0x151a4a, { r: 0.4, m: 0.6 }), Math.sin(a) * r, h / 2, Math.cos(a) * r)); s.add(box(0.14, h * 0.8, 0.54, glowMat(c, 2.2), Math.sin(a) * r, h / 2, Math.cos(a) * r, 0)); }
-    this.parts = new Particles(s, 400, false); this.camera.fov = 42; this.camera.position.set(0, 3.2, Math.max(9, n * 1.25)); this.camera.lookAt(0, 1.5, 0);
+    this.parts = new Particles(s, 400, false); this.camera.fov = 42; this.camera.position.set(0, 3.0, Math.max(9, n * 1.25)); this.camera.lookAt(0, 3.7, 0);
     setLayout({ buttons: [] });
     const el = this.el = Hud.el('tv', 'h', ''); el.style.cssText = 'inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:max(58px,8vh) 12px 12px;pointer-events:none';
     el.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const [k, v] = b.dataset.k.split(':'); if (k === 'a') this.choose(+v); else if (k === 'l') this.lifeline(); else if (k === 'w') this.setWager(+v); });
@@ -40,9 +40,9 @@ export class Trivia extends GameBase {
   setWager(k) { if (this.ph !== 'wager') return; this.wsel = k; const w = Math.round((this.sc[this.me] || 0) * [0, 0.5, 1][k]); this.wag = w; this.emit('wager', { w }); sfx('click'); this.dirty = true; }
   onEvent(n, d, from) {
     if (n === 'wg') { this.qi = d.i; this.ph = 'wager'; this.pt = WAG; this.wag = null; this.wsel = 1; this.rev = null; this.dirty = true; for (const p of this.locals) if (p.ai) { const w = Math.round(this.sc[p.id] * [0, 0.5, 1][Math.floor(Math.random() * 3)]); this.emit('wager', { w }, p.id); } else this.setWager(1); }
-    else if (n === 'q') { this.qi = d.i; this.ph = 'ask'; this.pt = ASK; this.pick = -1; this.hid = []; this.ansd = {}; this.rev = null; this.sel = 0; this.dirty = true; sfx('pick'); for (const p of this.players) { p.pose = null; p.lamp.material.color.set(0x35e0ff).multiplyScalar(2); } for (const p of this.locals) if (p.ai) { p.botAt = 2 + Math.random() * 8; p.botA = Math.random() < 0.55 ? this.correct(d.i) : Math.floor(Math.random() * 4); } }
-    else if (n === 'ans') { this.ansd[from] = true; const p = this.P[from]; if (p) p.lamp.material.color.set(0xffd23f).multiplyScalar(2.2); this.dirty = true; }
-    else if (n === 'rev') { this.ph = 'reveal'; this.pt = REV; this.rev = d; this.sc = d.sc; this.dirty = true; const mine = d.g[this.me]; if (this.mine) sfx(mine > 0 ? 'correct' : 'wrong'); for (const p of this.players) { const ok = d.ok[p.id]; p.pose = ok ? 'cheer' : 'sad'; p.lamp.material.color.set(ok ? 0x4ade80 : 0xff5263).multiplyScalar(2.4); if (ok) this.parts.emit(14, p.tagPos.x, 2.4, p.tagPos.z, { col: 0xffd23f, speed: 3, life: 1, grav: 5, size: 0.2, hdr: 1 }); } }
+    else if (n === 'q') { this.qi = d.i; this.ph = 'ask'; this.pt = ASK; this.pick = -1; this.hid = []; this.ansd = {}; this.rev = null; this.sel = 0; this.dirty = true; sfx('pick'); for (const p of this.players) { p.pose = null; p.lamp.material.color.set(0x35e0ff).multiplyScalar(1); } for (const p of this.locals) if (p.ai) { p.botAt = 2 + Math.random() * 8; p.botA = Math.random() < 0.55 ? this.correct(d.i) : Math.floor(Math.random() * 4); } }
+    else if (n === 'ans') { this.ansd[from] = true; const p = this.P[from]; if (p) p.lamp.material.color.set(0xffd23f).multiplyScalar(1.1); this.dirty = true; }
+    else if (n === 'rev') { this.ph = 'reveal'; this.pt = REV; this.rev = d; this.sc = d.sc; this.dirty = true; const mine = d.g[this.me]; if (this.mine) sfx(mine > 0 ? 'correct' : 'wrong'); for (const p of this.players) { const ok = d.ok[p.id]; p.pose = ok ? 'cheer' : 'sad'; p.lamp.material.color.set(ok ? 0x4ade80 : 0xff5263).multiplyScalar(1.3); if (ok) this.parts.emit(14, p.tagPos.x, 2.4, p.tagPos.z, { col: 0xffd23f, speed: 3, life: 1, grav: 5, size: 0.2, hdr: 1 }); } }
   }
   hostEvent(from, n, d) {
     if (!d || typeof d !== 'object') return false;
@@ -77,7 +77,7 @@ export class Trivia extends GameBase {
       } else if (this.ph === 'wager') { if (In.nav === 'left' || In.nav === 'right') this.setWager(clamp(this.wsel + (In.nav === 'right' ? 1 : -1), 0, 2)); for (let k = 0; k < 3; k++) if (c.p['swap' + (k + 1)]) this.setWager(k); }
     }
     for (const p of this.players) { if (p.ch) p.ch.anim(dt, { speed: 0, pose: p.pose }); }
-    this.camera.position.x = Math.sin(this.rt * 0.2) * 1.2; this.camera.lookAt(0, 1.5, 0); this.parts.update(dt); this.env.focus(0, 0, 0);
+    this.camera.position.x = Math.sin(this.rt * 0.2) * 1.2; this.camera.lookAt(0, 3.7, 0); this.parts.update(dt); this.env.focus(0, 0, 0);
     for (const p of this.players) { if (!p.gone) { const v = p.tagPos; } }
     this.tags(2.05, 200);
     const sec = Math.max(0, Math.ceil(this.pt)); if (sec !== this.lastSec) { this.lastSec = sec; this.dirty = true; if (this.ph === 'ask' && sec <= 5 && sec > 0 && this.pick < 0) sfx('tick'); }

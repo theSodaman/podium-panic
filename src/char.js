@@ -89,7 +89,7 @@ export class Character {
     if (this.o.ghost) this.setGhost(this.o.ghost);
   }
   buildFace(head, face, sk) {
-    const f = face.split('.')[1], W = mat(0xffffff, { r: 0.25 }), K = mat(0x10121c, { r: 0.3 }), z = 0.262;
+    const f = face.split('.')[1], W = mat(0xffffff, { r: 0.25, e: 0xffffff, ei: 0.3 }), K = mat(0x10121c, { r: 0.3 }), z = 0.262;
     const eye = (x, sc = 1, lid = 0) => { const e = sph(0.072 * sc, W, x, 0.045, z, 14, 0); e.scale.set(1, 1.18, 0.5); head.add(e); const p = sph(0.04 * sc, K, x, 0.04, z + 0.028, 12, 0); p.scale.z = 0.5; head.add(p); head.add(sph(0.014 * sc, glowMat(0xffffff, 1.5), x + 0.016, 0.066, z + 0.05, 6, 0)); if (lid) { const l = sph(0.078 * sc, this.skinM, x, 0.085 + (1 - lid) * 0.05, z, 14, 0); l.scale.set(1.05, 0.7, 0.56); head.add(l); } };
     const brow = (x, rz) => { const m = box(0.11, 0.028, 0.03, K, x, 0.15, z + 0.01, 0); m.rotation.z = rz; head.add(m); };
     const mouth = (smile = 1) => { const m = mesh(new THREE.TorusGeometry(0.065, 0.016, 6, 14, Math.PI), K, 0, -0.085 + (smile < 0 ? -0.05 : 0), z + 0.012, 0); m.rotation.z = smile > 0 ? Math.PI : 0; m.rotation.x = -0.25; head.add(m); };

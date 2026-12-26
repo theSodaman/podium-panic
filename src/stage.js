@@ -31,7 +31,7 @@ export class Stage {
   setPodium(m) {
     for (const c of this.podChars) this.pod.remove(c.g); this.podChars = []; this.pod.clear();
     const H = [1.3, 0.9, 0.6], X = [0, -1.9, 1.9], C = [0xffc93a, 0xcfd6e4, 0xc9793f];
-    for (let i = 0; i < 3; i++) { this.pod.add(rbox(1.7, H[i], 1.5, mat(0x2a2f7a, { r: 0.35, m: 0.4 }), X[i], H[i] / 2 + 0.3, 0, 0.08)); this.pod.add(box(1.72, 0.12, 1.52, glowMat(C[i], 1.6), X[i], H[i] + 0.25, 0, 0)); }
+    for (let i = 0; i < 3; i++) { this.pod.add(rbox(1.7, H[i], 1.5, mat(0x2a2f7a, { r: 0.35, m: 0.4 }), X[i], H[i] / 2 + 0.3, 0, 0.08)); this.pod.add(box(1.72, 0.12, 1.52, glowMat(C[i], 0.85), X[i], H[i] + 0.25, 0, 0)); }
     const top = m.final.filter(r => r.place <= 3).slice(0, 3);
     top.forEach((r, i) => { const pl = m.players.find(p => p.id === r.id); if (!pl) return; const slot = Math.min(r.place - 1, 2), used = this.podChars.filter(c => c.slot === slot).length; const c = new Character(pl.look); c.slot = slot; c.emote = (ITEM[c.look.emote] || { id: 'emote.cheer' }).id.split('.')[1]; c.g.position.set(X[slot] + used * 0.7 - (used ? 0.35 : 0), H[slot] + 0.3, 0); this.pod.add(c.g); this.podChars.push(c); });
   }
@@ -42,7 +42,7 @@ export class Stage {
   update(dt) {
     if (this.m === 'off') return; this.t += dt; const t = this.t, wide = E.w / Math.max(E.h, 1) > 1.25;
     let cp, cl;
-    if (this.m === 'podium') { cp = [Math.sin(t * 0.25) * 2.2 - (wide ? 1.6 : 0), 2.6, 8.2]; cl = [wide ? -1.6 : 0, 1.7, 0]; if (Math.random() < dt * 40) this.parts.emit(2, (Math.random() - .5) * 6, 5.5, (Math.random() - .5) * 2, { col: [0xff4d8d, 0x35e0ff, 0xffd23f, 0x4ade80][Math.floor(Math.random() * 4)], speed: 1, life: 2.6, grav: 2.2, size: 0.2, hdr: 1 }); }
+    if (this.m === 'podium') { cp = [Math.sin(t * 0.25) * 1.6 + (wide ? 2.6 : 0), 2.6, 8.6]; cl = [wide ? 2.4 : 0, 1.7, 0]; if (Math.random() < dt * 40) this.parts.emit(2, (Math.random() - .5) * 6, 5.5, (Math.random() - .5) * 2, { col: [0xff4d8d, 0x35e0ff, 0xffd23f, 0x4ade80][Math.floor(Math.random() * 4)], speed: 1, life: 2.6, grav: 2.2, size: 0.2, hdr: 1 }); }
     else if (this.m === 'locker') { cp = [wide ? -2.0 : 0, 1.5, 5.6]; cl = [wide ? -1.6 : 0, 1.15, 0]; }
     else { cp = [wide ? -2.6 : 0, 1.55, 6.6]; cl = [wide ? -2.0 : 0, 1.2, 0]; }
     this.cam.p.set(damp(this.cam.p.x, cp[0], 4, dt), damp(this.cam.p.y, cp[1], 4, dt), damp(this.cam.p.z, cp[2], 4, dt)); this.cam.l.set(damp(this.cam.l.x, cl[0], 4, dt), damp(this.cam.l.y, cl[1], 4, dt), damp(this.cam.l.z, cl[2], 4, dt));
