@@ -13,7 +13,7 @@ const q = new URLSearchParams(location.search);
 function boot() {
   const canvas = document.getElementById('c'); loadStore();
   S.opts.fast = q.has('fast'); S.opts.auto = q.has('auto');
-  try { initEngine(canvas, { noRender: q.has('norender') }); } catch (e) { document.getElementById('bootmsg').textContent = 'This browser could not start WebGL. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on.'; throw e; }
+  try { initEngine(canvas, { noRender: q.has('norender') }); } catch (e) { window.__booted = true; document.querySelector('#boot .bar').style.display = 'none'; document.getElementById('bootmsg').textContent = 'This browser could not start 3D graphics (WebGL). Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on.'; console.error(e); return; }
   setQuality(q.get('q') || P().settings.quality); initInput(canvas); initAudio();
   Net.init(P(), { local: q.get('net') === 'local' }); initSession();
   const stage = new Stage(); stage.refresh(); initUI(stage);
@@ -30,10 +30,10 @@ function boot() {
   };
   if (S.opts.fast) { setInterval(() => { const t0 = performance.now(); while (performance.now() - t0 < 12) step(1 / 60, false); }, 16); }
   else {
-    const frame = now => { requestAnimationFrame(frame); const dt = Math.max(0, (now - last) / 1000); last = now; step(dt, true); };
+    let lastRaf = performance.now(); const frame = now => { requestAnimationFrame(frame); lastRaf = now; const dt = Math.max(0, (now - last) / 1000); last = now; step(dt, true); };
     requestAnimationFrame(frame);
     // keep the simulation (and hosting) alive while the tab is in the background
-    try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = () => { if (document.hidden && Net.mode !== 'off') { const now = performance.now(), dt = Math.max(0, (now - last) / 1000); last = now; step(dt, false); } }; } catch (e) { }
+    try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = () => { const now = performance.now(); if (now - lastRaf > 220 && Net.mode !== 'off') { const dt = Math.max(0, (now - last) / 1000); last = now; step(dt, false); } }; } catch (e) { }
   }
   window.__booted = true; document.getElementById('boot').classList.add('off'); setTimeout(() => { const b = document.getElementById('boot'); if (b) b.remove(); }, 700);
   window.PP = { S, Net, UI, P, E, In, GAMES, ORDER, act, practice, addBot, removeBot, setOpt, start, createPrivate, joinCode };

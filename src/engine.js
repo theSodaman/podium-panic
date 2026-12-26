@@ -61,7 +61,7 @@ function buildComposer() {
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.msaa });
     const c = E.comp = new EffectComposer(E.r, rt);
     E.rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera()); c.addPass(E.rp);
-    E.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.55, 0.92); c.addPass(E.bloom);
+    E.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.5, 1.0); c.addPass(E.bloom);
     E.grade = new ShaderPass(GradeShader); c.addPass(E.grade);
     c.addPass(new OutputPass());
   }
@@ -124,7 +124,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a
 void main(){vec3 d=normalize(vDir);float h=d.y;vec3 col=mix(hor,top,pow(max(h,0.),.5));col=mix(col,bot,smoothstep(0.,-.3,h));
 float s=max(dot(d,sunDir),0.);col+=sunCol*(pow(s,420.)*8.+pow(s,14.)*.28+pow(s,3.)*.06);
 if(cloud>0.&&h>.015){vec2 uv=d.xz/(h+.14)*1.25+time*.006;float c=smoothstep(.5,.86,fbm(uv))*cloud*smoothstep(.015,.22,h);col=mix(col,vec3(.92,.95,1.)*(.7+.5*s)+sunCol*.08,c*.88);}
-if(stars>0.&&h>0.){vec2 g=d.xz/(h+.3)*90.;vec2 id=floor(g);float r=h21(id);float st=step(.985,r)*smoothstep(.45,.0,length(fract(g)-.5))*(.5+.5*sin(time*2.+r*90.));col+=vec3(st)*stars*1.6;}
+if(stars>0.&&h>0.){vec2 g=d.xz/(h+.3)*90.;vec2 id=floor(g);float r=h21(id);float st=step(.992,r)*smoothstep(.45,.0,length(fract(g)-.5))*(.5+.5*sin(time*2.+r*90.));col+=vec3(st)*stars*1.6;}
 gl_FragColor=vec4(col,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

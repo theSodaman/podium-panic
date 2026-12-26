@@ -7,9 +7,9 @@ import { ITEM } from './items.js';
 export class Stage {
   constructor() {
     const s = this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 400); this.m = 'menu'; this.t = 0; this.chars = []; this.propKind = null; this.propObj = null;
-    this.env = makeEnv(s, 'studio', { shadow: 9, fogNear: 22, fogFar: 90, envI: 0.9 }); s.userData.bloom = 0.5;
+    this.env = makeEnv(s, 'studio', { shadow: 9, fogNear: 22, fogFar: 90, envI: 0.9 }); s.userData.bloom = 0.3;
     const fl = mesh(new THREE.CircleGeometry(60, 64), mat(0xffffff, { map: gridTex('#1b1f55', '#3a43a8', 4, 256, { rep: [40, 40], lw: 3 }), r: 0.28, m: 0.35 }), 0, 0, 0, 2); fl.rotation.x = -Math.PI / 2; s.add(fl);
-    this.plat = group(s); this.plat.add(cyl(1.5, 1.7, 0.3, mat(0x2a2f7a, { r: 0.3, m: 0.5 }), 0, 0.15, 0, 48)); const ring = mesh(new THREE.TorusGeometry(1.55, 0.05, 8, 64), glowMat(0x35e0ff, 3), 0, 0.31, 0, 0); ring.rotation.x = Math.PI / 2; this.plat.add(ring);
+    this.plat = group(s); this.plat.add(cyl(1.5, 1.7, 0.3, mat(0x2a2f7a, { r: 0.3, m: 0.5 }), 0, 0.15, 0, 48)); const ring = mesh(new THREE.TorusGeometry(1.55, 0.05, 8, 64), glowMat(0x35e0ff, 1.5), 0, 0.31, 0, 0); ring.rotation.x = Math.PI / 2; this.plat.add(ring);
     const cols = [0xff4d8d, 0x35e0ff, 0xffd23f, 0x7c5cff];
     for (let i = 0; i < 26; i++) { const a = -2.2 + i / 25 * 4.4 + Math.PI, r = 15 + (i % 3) * 2.5, h = 4 + ((i * 7) % 5) * 2.2; s.add(box(0.5, h, 0.5, mat(0x161a4a, { r: 0.4, m: 0.6 }), Math.sin(a) * r, h / 2, Math.cos(a) * r)); s.add(box(0.14, h * 0.8, 0.54, glowMat(cols[i % 4], 2.2), Math.sin(a) * r, h / 2, Math.cos(a) * r, 0)); }
     this.floaters = []; for (let i = 0; i < 16; i++) { const g = i % 3 === 0 ? new THREE.OctahedronGeometry(0.35) : i % 3 === 1 ? new THREE.TorusGeometry(0.3, 0.1, 8, 16) : new THREE.IcosahedronGeometry(0.3); const m = mesh(g, mat(cols[i % 4], { r: 0.25, m: 0.4, e: cols[i % 4], ei: 0.35 }), -9 + (i * 37 % 18), 2 + (i * 13 % 6), -5 - (i * 29 % 9)); s.add(m); this.floaters.push(m); }

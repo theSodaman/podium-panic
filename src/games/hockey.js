@@ -15,22 +15,22 @@ export class Hockey extends GameBase {
   setup(cfg) {
     this.order = cfg.order.filter(id => this.P[id]); this.sc = {}; for (const p of this.players) this.sc[p.id] = { g: 0, s: 0 };
     this.turn = -1; this.shotN = 0; this.ph = 'intro'; this.pt = 0; this.sh = null; this.gl = null; this.puck = null; this.hph = 'intro'; this.ht = 1.5; this.hturn = -1; this.hshot = 0;
-    const s = this.scene; this.env = makeEnv(s, 'arena', { shadow: 14, fogNear: 40, fogFar: 140, amb: 1.2, envI: 1 }); s.userData.bloom = 0.35;
+    const s = this.scene; this.env = makeEnv(s, 'arena', { shadow: 14, fogNear: 60, fogFar: 220, amb: 0.75, envI: 0.5, sunI: 0.55 }); s.userData.bloom = 0.22;
     const ice = ctex(512, 512, (g, w, h) => { g.fillStyle = '#eef6ff'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,200,235,.35)'; for (let i = 0; i < 60; i++) { g.lineWidth = 1 + (i % 3); g.beginPath(); const x = (i * 97) % w, y = (i * 53) % h; g.moveTo(x, y); g.quadraticCurveTo(x + 60, y + (i % 2 ? 40 : -40), x + 130, y + 10); g.stroke(); } });
-    const fl = mesh(new THREE.PlaneGeometry(30, 40), mat(0xffffff, { map: ice, r: 0.08, m: 0.05, cc: 1, ccr: 0.05 }), 0, 0, 6, 2); fl.rotation.x = -Math.PI / 2; s.add(fl);
+    const fl = mesh(new THREE.PlaneGeometry(30, 40), mat(0xc4d2e4, { map: ice, r: 0.22, m: 0.0 }), 0, 0, 6, 2); fl.rotation.x = -Math.PI / 2; s.add(fl);
     const line = (x, z, w, d, c) => { const m = mesh(new THREE.PlaneGeometry(w, d), mat(c, { r: 0.3 }), x, 0.004, z, 2); m.rotation.x = -Math.PI / 2; s.add(m); }; line(0, 0, 30, 0.08, 0xd8232a); line(0, 14, 30, 0.3, 0x2a5fd8);
     const cr = mesh(new THREE.RingGeometry(1.9, 2.0, 40, 1, 0, Math.PI), mat(0xd8232a, { r: 0.3 }), 0, 0.005, 0, 2); cr.rotation.x = -Math.PI / 2; s.add(cr); const crease = mesh(new THREE.CircleGeometry(1.9, 40, 0, Math.PI), mat(0x8fc8ff, { r: 0.2, o: 0.5 }), 0, 0.003, 0, 2); crease.rotation.x = -Math.PI / 2; s.add(crease);
     const ring = mesh(new THREE.RingGeometry(2.9, 3.0, 48), mat(0xd8232a, { r: 0.3 }), 0, 0.005, SZ, 2); ring.rotation.x = -Math.PI / 2; s.add(ring);
     const pipe = mat(0xe01e2a, { r: 0.3, m: 0.4 }); for (const x of [-GW, GW]) s.add(cyl(0.05, 0.05, GH, pipe, x, GH / 2, 0, 10)); const bar = cyl(0.05, 0.05, GW * 2, pipe, 0, GH, 0, 10); bar.rotation.z = Math.PI / 2; s.add(bar);
     const net = mat(0xffffff, { map: gridTex('rgba(0,0,0,0)', '#ffffff', 8, 128, { lw: 3, rep: [5, 3] }), o: 0.75, side: THREE.DoubleSide, r: 0.9 }); net.alphaTest = 0.2; net.depthWrite = true;
     s.add(mesh(new THREE.PlaneGeometry(GW * 2, GH), net, 0, GH / 2, -1.1, 0)); for (const sx of [-1, 1]) { const m = mesh(new THREE.PlaneGeometry(1.1, GH), net, sx * GW, GH / 2, -0.55, 0); m.rotation.y = Math.PI / 2; s.add(m); } const tn = mesh(new THREE.PlaneGeometry(GW * 2, 1.1), net, 0, GH, -0.55, 0); tn.rotation.x = Math.PI / 2; s.add(tn);
-    s.add(box(30, 1.1, 0.25, mat(0xffffff, { r: 0.4 }), 0, 0.55, -4)); s.add(box(30, 0.14, 0.27, mat(0xffd23f, { r: 0.4 }), 0, 0.12, -4)); s.add(box(30, 1.6, 0.06, mat(0xbfe6ff, { r: 0.05, o: 0.18 }), 0, 1.9, -4, 0));
-    for (const sx of [-1, 1]) { s.add(box(0.25, 1.1, 40, mat(0xffffff, { r: 0.4 }), sx * 15, 0.55, 6)); s.add(box(0.06, 1.6, 40, mat(0xbfe6ff, { r: 0.05, o: 0.18 }), sx * 15, 1.9, 6, 0)); }
+    s.add(box(30, 1.1, 0.25, mat(0xd8dde8, { r: 0.5 }), 0, 0.55, -4)); s.add(box(30, 0.14, 0.27, mat(0xffd23f, { r: 0.4 }), 0, 0.12, -4)); s.add(box(30, 1.6, 0.06, mat(0xbfe6ff, { r: 0.05, o: 0.18 }), 0, 1.9, -4, 0));
+    for (const sx of [-1, 1]) { s.add(box(0.25, 1.1, 40, mat(0xd8dde8, { r: 0.5 }), sx * 15, 0.55, 6)); s.add(box(0.06, 1.6, 40, mat(0xbfe6ff, { r: 0.05, o: 0.18 }), sx * 15, 1.9, 6, 0)); }
     // crowd
     const Rn = rng(11), seats = []; for (let r = 0; r < 7; r++) for (let i = 0; i < 46; i++) { seats.push([-22.5 + i, 1.6 + r * 0.9, -5.5 - r * 1.1, 0.7, 0.9, 0.5]); } for (let r = 0; r < 6; r++) for (let i = 0; i < 30; i++) for (const sx of [-1, 1]) seats.push([sx * (16.3 + r * 1.1), 1.6 + r * 0.9, -6 + i * 1.05, 0.5, 0.9, 0.7]);
     const cm = mat(0xffffff, { r: 0.9 }); const cim = instBoxes(seats, cm, 0); const cc = new THREE.Color(), pal = [0xe8413c, 0x2f7bf0, 0xffd23f, 0xf2f2f2, 0x7c5cff, 0x2fbf62, 0x333a55]; seats.forEach((_, i) => { cc.set(pal[Rn.int(pal.length)]).multiplyScalar(0.55 + Rn() * 0.4); cim.setColorAt(i, cc); }); s.add(cim); this.crowd = cim;
     for (let r = 0; r < 7; r++) s.add(box(48, 0.5, 1.1, mat(0x1a1e3a, { r: 0.8 }), 0, 0.95 + r * 0.9, -5.5 - r * 1.1, 2));
-    for (const x of [-9, 0, 9]) { const l = new THREE.SpotLight(0xffffff, 500, 60, 0.6, 0.5); l.position.set(x, 16, 10); l.target.position.set(x * 0.4, 0, 2); s.add(l); s.add(l.target); s.add(box(2.4, 0.3, 1.2, glowMat(0xffffff, 3), x, 16.2, 10, 0)); }
+    for (const x of [-9, 0, 9]) { const l = new THREE.SpotLight(0xffffff, 150, 70, 0.75, 0.7); l.position.set(x, 16, 10); l.target.position.set(x * 0.4, 0, 2); s.add(l); s.add(l.target); s.add(box(2.4, 0.3, 1.2, glowMat(0xffffff, 3), x, 16.2, 10, 0)); }
     this.puckM = cyl(0.14, 0.14, 0.07, mat(0x111114, { r: 0.4 }), 0, 0.04, SZ - 0.6, 16); s.add(this.puckM);
     this.ret = mesh(new THREE.RingGeometry(0.16, 0.22, 24), glowMat(0xffd23f, 3, { side: THREE.DoubleSide }), 0, 0.7, 0.06, 0); s.add(this.ret); this.ret.visible = false;
     const stick = () => { const g = group(); g.add(box(0.05, 1.3, 0.05, mat(0x3a2a1a, { r: 0.6 }), 0, -0.4, 0.25)); g.children[0].rotation.x = 0.5; g.add(box(0.07, 0.1, 0.4, mat(0x15151a, { r: 0.6 }), 0, -1.0, 0.72)); return g; };

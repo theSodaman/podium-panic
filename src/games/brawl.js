@@ -14,7 +14,7 @@ export class Brawl extends GameBase {
   static config({ R }) { return { seed: R.int(1e9) }; }
   setup(cfg) {
     const s = this.scene, R = rng(cfg.seed); this.env = makeEnv(s, 'night', { shadow: 24, fogNear: 60, fogFar: 260, amb: 1.5, sunI: 1.6 }); s.userData.bloom = 0.6;
-    this.stocks = {}; this.kos = {}; this.outAt = {}; this.outN = 0; this.orbs = {}; this.haz = {}; this.hid = 0; this.hzT = 4; this.oid = 0;
+    const fill = new THREE.DirectionalLight(0xbfd0ff, 2.2); fill.position.set(4, 8, 20); s.add(fill); this.stocks = {}; this.kos = {}; this.outAt = {}; this.outN = 0; this.orbs = {}; this.haz = {}; this.hid = 0; this.hzT = 4; this.oid = 0;
     const st = mat(0x2a2f6a, { r: 0.35, m: 0.5 }), neon = [0x35e0ff, 0xff4d8d, 0xffd23f, 0x4ade80];
     PL.forEach((p, i) => { if (p.solid) { s.add(rbox(p.hw * 2, 1.8, 5, st, p.x, p.y - 0.9, 0, 0.25)); s.add(box(p.hw * 2 - 0.4, 0.08, 5.02, glowMat(0x35e0ff, 2.4), p.x, p.y - 0.25, 0, 0)); const u = mesh(new THREE.ConeGeometry(6, 7, 6), mat(0x1c2050, { r: 0.6, flat: true }), 0, -5.2, 0); u.rotation.x = Math.PI; u.scale.set(1.5, 1, 0.5); s.add(u); } else { s.add(rbox(p.hw * 2, 0.35, 3, mat(0x3a3f8a, { r: 0.3, m: 0.5 }), p.x, p.y - 0.175, 0, 0.12)); s.add(box(p.hw * 2 - 0.2, 0.06, 3.02, glowMat(neon[i], 2.4), p.x, p.y - 0.18, 0, 0)); } });
     for (let i = 0; i < 44; i++) { const x = (i - 22) * 4.2 + R() * 2, h = 8 + R() * 30, z = -28 - R() * 40; s.add(box(3.4, h, 3.4, mat(0x10143a, { r: 0.7 }), x, h / 2 - 22, z, 0)); for (let k = 0; k < 4; k++) s.add(box(0.5, 0.5, 0.1, glowMat(neon[(i + k) % 4], 1.6), x + (R() - .5) * 2.4, R() * h - 22, z + 1.75, 0)); }
