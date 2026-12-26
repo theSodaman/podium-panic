@@ -66,6 +66,8 @@ function buildComposer() {
     c.addPass(new OutputPass());
   }
   resize();
+  if (E.scene) setScene(E.scene, E.cam); // re-attach the live scene after the pipeline is rebuilt
+  const env = E.scene && E.scene.userData.env; if (env) { env.sun.shadow.mapSize.setScalar(E.shadowSize); if (env.sun.shadow.map) { env.sun.shadow.map.dispose(); env.sun.shadow.map = null; } }
 }
 export function setQuality(q) { if (!QUAL[q]) q = 'auto'; E.q = q; E.dyn = 1; buildComposer(); }
 function resize() {
